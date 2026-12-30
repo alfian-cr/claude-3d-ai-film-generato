@@ -128,3 +128,65 @@ class TestOptimizerAndAudit(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestRickClipsStorytelling(unittest.TestCase):
+    """validate_story enforces the Rick Clips storytelling system in SKILL.md."""
+
+    def _shot(self, sid, beat, narration, duration=3.0):
+        return {
+            "id": sid, "beat": beat, "narration": narration, "duration": duration,
+            "purpose": "memajukan cerita", "visual": "aksi terlihat di diorama",
+            "shotType": f"shot-{sid}", "motivation": "mengikuti aksi",
+            "requiredObjects": ["mesin"], "sfx": "deru mesin",
+            "transition": "kamera kontinu",
+            "expectedActions": {"amel": ["walk"]},
+        }
+
+    def _story(self):
+        beats = ["hook", "konflik", "eskalasi", "eskalasi", "klimaks", "payoff"]
+        lines = [
+            "Mesin lima ribu, antar kue tanpa macet.",
+            "Tapi baut kurang tiga.",
+            "Jadi penumpangnya dua.",
+            "Ternyata penumpangnya tiga.",
+            "Mesin jatuh ke atap.",
+            "Ongkir nol rupiah!",
+        ]
+        # 6 shots x 3s narration beats; pad durations via repeated cycles in
+        # real stories -- here scale each shot to reach the 45-90s format
+        # while keeping <=3s per shot by using 20 shots.
+        shots = []
+        for n in range(20):
+            beat = beats[min(n * len(beats) // 20, len(beats) - 1)]
+            shots.append(self._shot(f"s{n:02d}", beat, lines[min(n * len(lines) // 20, 5)]))
+        shots[0]["beat"] = "hook"
+        shots[-1]["beat"] = "payoff"
+        return shots
+
+    def test_valid_story_passes(self) -> None:
+        from muse.director import validate_story
+        self.assertEqual(validate_story(self._story()), [])
+
+    def test_missing_beat_and_slow_hook_rejected(self) -> None:
+        from muse.director import validate_story
+        shots = self._story()
+        shots[0]["narration"] = "Suatu pagi Amel berjalan santai."
+        for s in shots:
+            if s["beat"] == "klimaks":
+                s["beat"] = "eskalasi"
+        codes = {i["code"] for i in validate_story(shots)}
+        self.assertIn("SLOW_HOOK", codes)
+        self.assertIn("HOOK_WITHOUT_NUMBER", codes)
+        self.assertIn("MISSING_BEAT", codes)
+
+    def test_decorative_shot_without_purpose_or_action_rejected(self) -> None:
+        from muse.director import validate_story
+        shots = self._story()
+        shots[3]["purpose"] = ""
+        shots[3]["expectedActions"] = {}
+        shots[4]["narration"] = "Lalu tiba-tiba semuanya berubah."
+        codes = {i["code"] for i in validate_story(shots)}
+        self.assertIn("MISSING_SHOT_FIELD", codes)
+        self.assertIn("NO_CHARACTER_ACTION", codes)
+        self.assertIn("WEAK_CAUSAL_LINK", codes)
