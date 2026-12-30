@@ -1,0 +1,34 @@
+[Script Info]
+Title: Dia Menghilang Selama 63 Hari - Michel Siffre
+ScriptType: v4.00+
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+PlayResX: 1080
+PlayResY: 1920
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: ShortsMain,Montserrat ExtraBold,78,&H00FFFFFF,&H0000FFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,8,3,2,60,60,460,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:01.40,ShortsMain,,0,0,0,,Pada tahun 1962,
+Dialogue: 0,0:00:01.40,0:00:02.80,ShortsMain,,0,0,0,,seorang penjelajah Prancis
+Dialogue: 0,0:00:02.80,0:00:04.00,ShortsMain,,0,0,0,,masuk gua 63 hari.
+Dialogue: 0,0:00:04.00,0:00:05.80,ShortsMain,,0,0,0,,Namanya Michel Siffre,
+Dialogue: 0,0:00:05.80,0:00:08.00,ShortsMain,,0,0,0,,menguji jam biologis manusia.
+Dialogue: 0,0:00:08.00,0:00:10.00,ShortsMain,,0,0,0,,Para ilmuwan menunggu
+Dialogue: 0,0:00:10.00,0:00:12.00,ShortsMain,,0,0,0,,di luar mengamati eksperimen.
+Dialogue: 0,0:00:12.00,0:00:13.80,ShortsMain,,0,0,0,,Seorang rekannya mengejek,
+Dialogue: 0,0:00:13.80,0:00:16.00,ShortsMain,,0,0,0,,"Pasti bakal lupa waktu!"
+Dialogue: 0,0:00:16.00,0:00:18.00,ShortsMain,,0,0,0,,Di dalam gua,
+Dialogue: 0,0:00:18.00,0:00:20.00,ShortsMain,,0,0,0,,tanpa jam, kalender, matahari.
+Dialogue: 0,0:00:20.00,0:00:22.00,ShortsMain,,0,0,0,,Tidur ketika lelah,
+Dialogue: 0,0:00:22.00,0:00:24.00,ShortsMain,,0,0,0,,bangun saat tubuh siap.
+Dialogue: 0,0:00:24.00,0:00:26.00,ShortsMain,,0,0,0,,Ilmuwan mencatat
+Dialogue: 0,0:00:26.00,0:00:28.00,ShortsMain,,0,0,0,,setiap sinyal komunikasi.
+Dialogue: 0,0:00:28.00,0:00:30.00,ShortsMain,,0,0,0,,Namun jadwal tidurnya
+Dialogue: 0,0:00:30.00,0:00:32.00,ShortsMain,,0,0,0,,berubah dari siklus normal.
+Dialogue: 0,0:00:32.00,0:00:34.20,ShortsMain,,0,0,0,,Tanpa cahaya matahari,
+Dialogue: 0,0:00:34.20,0:00:36.50,ShortsMain,,0,0,0,,jam biologisnya berbeda.
+Dialogue: 0,0:00:44.00,0:00:48.00,ShortsMain,,0,0,0,,Waktu normal bukan lagi patokannya!
