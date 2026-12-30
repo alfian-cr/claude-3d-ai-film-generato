@@ -251,9 +251,9 @@ const PROJECTS = {
       {
         id: 'buka', label: 'SHOT 1 · ESTABLISHING', start: 0, duration: 4.0, mode: 'diorama',
         caption: 'Amel dan Bumara! Dunia isometrik 2.5D hidup!',
-        camFrom: [5.4, 6.2, 11.2], camTo: [3.4, 4.6, 8.8],
-        lookFrom: [0, 0.85, 0.6], lookTo: [0, 0.95, 1.2],
-        fovFrom: 32, fovTo: 30,
+        camFrom: [5.4, 6.4, 12.2], camTo: [2.8, 5.0, 10.6],
+        lookFrom: [0, 0.95, 0.4], lookTo: [0, 1.05, 0.6],
+        fovFrom: 34, fovTo: 32,
         cast: (lt, t) => ({
           amel: { position: [-1.15, 0, 1.55], action: 'wave', expr: 'happy', facing: 1, t, tint: '#fff9ed' },
           bumara: { position: [1.15, 0, 1.55], action: 'talk', expr: 'happy', facing: -1, t, speak: 0.4, tint: '#fff9ed' },
@@ -262,8 +262,8 @@ const PROJECTS = {
       {
         id: 'jalan', label: 'SHOT 2 · TRACKING WALK', start: 4.0, duration: 4.0, mode: 'diorama',
         caption: 'Gerakan karakter natural dengan contact shadow nyata!',
-        camFrom: [2.4, 4.0, 11.4], camTo: [-1.6, 3.8, 10.6],
-        lookFrom: [0, 0.9, 1.4], lookTo: [0, 0.9, 1.4],
+        camFrom: [2.4, 4.2, 11.8], camTo: [-1.6, 4.0, 11.2],
+        lookFrom: [0, 1.0, 1.2], lookTo: [0, 1.0, 1.2],
         fovFrom: 34, fovTo: 34,
         cast: (lt, t) => {
           const k = Math.min(1, lt / 3.6);
@@ -276,9 +276,9 @@ const PROJECTS = {
       {
         id: 'siap', label: 'SHOT 3 · SIAP ANIMASI', start: 8.0, duration: 4.0, mode: 'diorama',
         caption: 'Karakter konsisten di dalam dunia 3D PBR sinematik!',
-        camFrom: [0.4, 2.9, 7.6], camTo: [4.8, 6.2, 10.6],
-        lookFrom: [0, 1.0, 1.4], lookTo: [0, 0.9, 1.0],
-        fovFrom: 32, fovTo: 32,
+        camFrom: [0.3, 3.6, 11.2], camTo: [4.6, 6.2, 12.2],
+        lookFrom: [0, 1.15, 0.8], lookTo: [0, 1.0, 0.6],
+        fovFrom: 34, fovTo: 34,
         cast: (lt, t) => ({
           amel: { position: [-1.15, 0, 1.55], action: 'cheer', expr: 'happy', facing: 1, t, tint: '#fff9ed' },
           bumara: { position: [1.15, 0, 1.55], action: 'point', expr: 'happy', facing: -1, t, tint: '#fff9ed' },

@@ -241,8 +241,8 @@ export const SetAfter: React.FC<P> = ({f}) => {
       <mesh position={[0, 0.4, 0]}><cylinderGeometry args={[0.22, 0.22, 0.03, 16]} /><meshStandardMaterial color="#9fd8ff" roughness={0.3} /></mesh>
     </group>
     {hook && <>
-      <Sign p={[-0.75, 2.2 + bob, 6.55]} w={1.05} h={0.46} text="AMEL" bg="#1f6a4a" ry={0.785} />
-      <Sign p={[0.8, 2.2 - bob, 6.55]} w={1.2} h={0.46} text="BUMARA" bg="#8a4b12" ry={0.785} />
+      <Sign p={[-0.62, 2.25 + bob, 6.55]} w={0.96} h={0.42} text="AMEL" bg="#1f6a4a" ry={0.785} />
+      <Sign p={[0.42, 2.08 - bob, 6.72]} w={1.08} h={0.42} text="BUMARA" bg="#8a4b12" ry={0.785} />
     </>}
     {retak && <Sign p={[0, 2.3, 6.55]} w={1.8} h={0.5} text="DUNIA ISOMETRIK" bg="#1f6a4a" ry={0.785} />}
     {akhir && <Sign p={[0, 2.35, 6.55]} w={1.9} h={0.54} text="SIAP ANIMASI!" bg="#14532d" ry={0.785} />}
