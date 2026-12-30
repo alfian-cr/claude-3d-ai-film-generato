@@ -1,0 +1,10 @@
+*.db
+*.db-shm
+*.db-wal
+*.pid
+*.log
+*.tmp
+backups/
+cache/
+qc/
+scheduler_status.json

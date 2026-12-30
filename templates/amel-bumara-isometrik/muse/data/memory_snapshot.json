@@ -1,0 +1,50 @@
+{
+  "exported_at": "2026-12-30T16:22:11+00:00",
+  "character_locks": [
+    {
+      "character_id": "amel",
+      "spec_json": "{\"accent\": \"#7ed492\", \"display_name\": \"Amel\", \"dots\": \"#bfe8c8\", \"hair\": \"#4a2a1e\", \"hairStyle\": \"wave\", \"main\": \"#1f7a4d\", \"outfit\": \"dress\", \"scale\": 0.98, \"second\": \"#fff3da\", \"shoe\": \"#3a2620\", \"skin\": \"#f8e6d6\"}",
+      "sha256": "14b57c352191e253b39a26378cfd2e244506bedb5790be1f640bb12a74526569",
+      "locked_at": "2026-12-30T16:21:40+00:00"
+    },
+    {
+      "character_id": "bumara",
+      "spec_json": "{\"accent\": \"#d93a2b\", \"display_name\": \"Bumara\", \"hair\": \"#2a1f1a\", \"hairStyle\": \"slick\", \"main\": \"#2e9e4f\", \"outfit\": \"vest\", \"pants\": \"#2f5fb3\", \"second\": \"#ffffff\", \"shoe\": \"#3a2620\", \"skin\": \"#f0d2b6\"}",
+      "sha256": "9160ea69f5145188cc6c375e25f3fd75a932657bdc4556894b10edfc09e38180",
+      "locked_at": "2026-12-30T16:21:40+00:00"
+    }
+  ],
+  "facts": [
+    {
+      "key": "characters_locked",
+      "value": "[\"amel\", \"bumara\"]",
+      "category": "identity",
+      "updated_at": "2026-12-30T16:22:11+00:00"
+    },
+    {
+      "key": "last_audit_counts",
+      "value": "{\"errors\": 0, \"warnings\": 0, \"infos\": 9, \"fixable\": 0}",
+      "category": "quality",
+      "updated_at": "2026-12-30T16:22:11+00:00"
+    },
+    {
+      "key": "last_run_id",
+      "value": "run-8b1bf3a93a",
+      "category": "runtime",
+      "updated_at": "2026-12-30T16:22:11+00:00"
+    }
+  ],
+  "decisions": [],
+  "lessons": [],
+  "recent_runs": [
+    {
+      "id": 1,
+      "mode": "autonomous",
+      "status": "ok",
+      "summary_json": "{\"run_id\": \"run-66b5c9c785\", \"resumed_steps\": [], \"queue_results\": [{\"id\": 1, \"name\": \"nightly-audit\", \"status\": \"done\", \"ok\": true}], \"audit\": {\"ok\": true, \"cache_hit\": true, \"duration_ms\": 9.68, \"counts\": {\"errors\": 0, \"warnings\": 0, \"infos\": 9, \"fixable\": 0}, \"character_locks\": {\"ok\": true, \"verified\": [\"amel\", \"bumara\"], \"drifts\": []}}, \"heal\": {\"healed_count\": 0, \"rolled_back\": false, \"actions\": []}, \"tests\": {\"ok\": true, \"returncode\": 0}, \"qc\": {\"ok\": true, \"cache_hit\": false, \"duration_ms\": 6484.63, \"console_errors\": [], \"metrics\": {\"frame_count\": 5, \"luma_stds\": [47.0, 51.96, 51.12, 53.71, 48.87], \"motion_diffs\": [33.93, 33.72, 40.23, 34.78], \"non_blank_ok\": true, \"motion_ok\": true, \"min_luma_std\": 47.0, \"max_motion_diff\": 40.23}, \"contact_sheet\": \"/home/antigravity/alfian-cr/claude-3d-ai-film-generato/templates/amel-bumara-isometrik/muse/data/qc/contact_sheet_latest.jpg\"}, \"snapshot\": \"/home/antigravity/alfian-cr/claude-3d-ai-film-generato/templates/amel-bumara-isometrik/muse/data/memory_snapshot.json\", \"ok\": true, \"duration_ms\": 7386.27}",
+      "duration_ms": 7386.27,
+      "started_at": "2026-12-30T16:22:03+00:00",
+      "finished_at": "2026-12-30T16:22:10+00:00"
+    }
+  ]
+}
