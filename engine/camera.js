@@ -7,22 +7,48 @@ export function easeInOutCubic(k) {
   return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
 }
 
+export function easeOutQuad(k) {
+  k = Math.max(0, Math.min(1, k));
+  return 1 - (1 - k) * (1 - k);
+}
+
 export function lerp(a, b, k) { return a + (b - a) * k; }
 
+export const CINEMATIC_SHOT_TYPES = new Set([
+  'ESTABLISHING',
+  'MEDIUM',
+  'MEDIUM_TWO_SHOT',
+  'CLOSE_UP',
+  'REACTION_SHOT',
+  'OVER_SHOULDER',
+  'TRACKING',
+  'SIDE_TRACKING',
+  'DOLLY_IN',
+  'ENV_REVEAL',
+]);
+
 export function applyCameraShot(camera, shot, localT, totalT) {
-  const k = easeInOutCubic(Math.min(1, localT / Math.max(0.1, shot.duration)));
-  const px = lerp(shot.camFrom[0], shot.camTo[0], k);
-  const py = lerp(shot.camFrom[1], shot.camTo[1], k);
-  const pz = lerp(shot.camFrom[2], shot.camTo[2], k);
+  const rawK = Math.max(0, Math.min(1, localT / Math.max(0.1, shot.duration)));
+  const k = (shot.easing === 'linear') ? rawK : (shot.easing === 'outQuad' ? easeOutQuad(rawK) : easeInOutCubic(rawK));
 
-  const tx = lerp(shot.lookFrom[0], shot.lookTo[0], k);
-  const ty = lerp(shot.lookFrom[1], shot.lookTo[1], k);
-  const tz = lerp(shot.lookFrom[2], shot.lookTo[2], k);
+  const camFrom = typeof shot.camFrom === 'function' ? shot.camFrom(localT, totalT) : shot.camFrom;
+  const camTo = typeof shot.camTo === 'function' ? shot.camTo(localT, totalT) : shot.camTo;
+  const lookFrom = typeof shot.lookFrom === 'function' ? shot.lookFrom(localT, totalT) : shot.lookFrom;
+  const lookTo = typeof shot.lookTo === 'function' ? shot.lookTo(localT, totalT) : shot.lookTo;
 
-  // Subtle handheld cinematic breathing for living camera feel
-  const breathAmp = shot.breath ?? 0.035;
-  const bx = Math.sin(totalT * 0.9) * breathAmp;
-  const by = Math.cos(totalT * 1.25) * breathAmp * 0.7;
+  const px = lerp(camFrom[0], camTo[0], k);
+  const py = lerp(camFrom[1], camTo[1], k);
+  const pz = lerp(camFrom[2], camTo[2], k);
+
+  const tx = lerp(lookFrom[0], lookTo[0], k);
+  const ty = lerp(lookFrom[1], lookTo[1], k);
+  const tz = lerp(lookFrom[2], lookTo[2], k);
+
+  // Subtle handheld cinematic breathing tailored by shot type
+  const defaultBreath = shot.shotType === 'CLOSE_UP' || shot.shotType === 'REACTION_SHOT' ? 0.018 : 0.032;
+  const breathAmp = shot.breath ?? defaultBreath;
+  const bx = Math.sin(totalT * 0.95) * breathAmp;
+  const by = Math.cos(totalT * 1.3) * breathAmp * 0.65;
 
   camera.position.set(px + bx, py + by, pz);
   camera.lookAt(tx, ty, tz);

@@ -130,8 +130,8 @@
       <div>
         <div class="label" style="margin-bottom:6px">Pilih Dunia / Proyek</div>
         <div class="btn-row">
-          <button id="btnMichel" class="active">Michel Siffre (1962)</button>
-          <button id="btnDiorama">Amel &amp; Bumara (2.5D)</button>
+          <button id="btnMichel">Michel Siffre (1962)</button>
+          <button id="btnDiorama" class="active">Amel &amp; Bumara (15s Story)</button>
         </div>
       </div>
 
@@ -164,6 +164,7 @@ import { Character25D } from './characters.js';
 import { buildMichelWorld } from './world_michel.js';
 import { buildDioramaWorld } from './world_diorama.js';
 import { applyCameraShot } from './camera.js';
+import { STORY_METADATA, STORY_15S_SHOTS, getStoryboardSpec } from './story_director.js';
 
 const canvas = document.getElementById('viewport');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
@@ -246,49 +247,12 @@ const PROJECTS = {
     ],
   },
   diorama: {
-    duration: 12.0,
-    shots: [
-      {
-        id: 'buka', label: 'SHOT 1 · ESTABLISHING', start: 0, duration: 4.0, mode: 'diorama',
-        caption: 'Amel dan Bumara! Dunia isometrik 2.5D hidup!',
-        camFrom: [5.4, 6.4, 12.2], camTo: [2.8, 5.0, 10.6],
-        lookFrom: [0, 0.95, 0.4], lookTo: [0, 1.05, 0.6],
-        fovFrom: 34, fovTo: 32,
-        cast: (lt, t) => ({
-          amel: { position: [-1.15, 0, 1.55], action: 'wave', expr: 'happy', facing: 1, t, tint: '#fff9ed' },
-          bumara: { position: [1.15, 0, 1.55], action: 'talk', expr: 'happy', facing: -1, t, speak: 0.4, tint: '#fff9ed' },
-        }),
-      },
-      {
-        id: 'jalan', label: 'SHOT 2 · TRACKING WALK', start: 4.0, duration: 4.0, mode: 'diorama',
-        caption: 'Gerakan karakter natural dengan contact shadow nyata!',
-        camFrom: [2.4, 4.2, 11.8], camTo: [-1.6, 4.0, 11.2],
-        lookFrom: [0, 1.0, 1.2], lookTo: [0, 1.0, 1.2],
-        fovFrom: 34, fovTo: 34,
-        cast: (lt, t) => {
-          const k = Math.min(1, lt / 3.6);
-          return {
-            amel: { position: [-1.55 + k * 0.72, 0, 1.65], action: 'walk', expr: 'happy', facing: 1, t, tint: '#fff9ed' },
-            bumara: { position: [1.55 - k * 0.72, 0, 1.65], action: 'walk', expr: 'happy', facing: -1, t, tint: '#fff9ed' },
-          };
-        },
-      },
-      {
-        id: 'siap', label: 'SHOT 3 · SIAP ANIMASI', start: 8.0, duration: 4.0, mode: 'diorama',
-        caption: 'Karakter konsisten di dalam dunia 3D PBR sinematik!',
-        camFrom: [0.3, 3.6, 11.2], camTo: [4.6, 6.2, 12.2],
-        lookFrom: [0, 1.15, 0.8], lookTo: [0, 1.0, 0.6],
-        fovFrom: 34, fovTo: 34,
-        cast: (lt, t) => ({
-          amel: { position: [-1.15, 0, 1.55], action: 'cheer', expr: 'happy', facing: 1, t, tint: '#fff9ed' },
-          bumara: { position: [1.15, 0, 1.55], action: 'point', expr: 'happy', facing: -1, t, tint: '#fff9ed' },
-        }),
-      },
-    ],
+    duration: STORY_METADATA.duration,
+    shots: STORY_15S_SHOTS,
   },
 };
 
-let currentProject = 'michel';
+let currentProject = 'diorama';
 let currentTime = 0;
 let playing = true;
 let lastPerf = performance.now();
@@ -300,6 +264,7 @@ const scrubber = document.getElementById('scrubber');
 const shotBtns = document.getElementById('shotButtons');
 
 function rebuildShotButtons() {
+  scrubber.max = PROJECTS[currentProject].duration.toFixed(1);
   shotBtns.innerHTML = '';
   PROJECTS[currentProject].shots.forEach((sh) => {
     const b = document.createElement('button');
@@ -309,16 +274,21 @@ function rebuildShotButtons() {
   });
 }
 
-function renderAt(t) {
-  const proj = PROJECTS[currentProject];
+function getShotAt(proj, t) {
   const clamped = ((t % proj.duration) + proj.duration) % proj.duration;
   const shot = proj.shots.find(s => clamped >= s.start && clamped < s.start + s.duration) || proj.shots[0];
-  const lt = clamped - shot.start;
+  return { clamped, shot, lt: clamped - shot.start };
+}
+
+function renderAt(t) {
+  const proj = PROJECTS[currentProject];
+  const { clamped, shot, lt } = getShotAt(proj, t);
 
   const isDiorama = currentProject === 'diorama';
   michelWorld.setVisible(!isDiorama);
   dioramaWorld.setVisible(isDiorama);
-  if (isDiorama) dioramaWorld.update(clamped);
+  const wProps = (isDiorama && typeof shot.worldProps === 'function') ? shot.worldProps(lt, clamped) : {};
+  if (isDiorama) dioramaWorld.update(clamped, wProps);
   else michelWorld.update(clamped, shot.mode);
 
   applyCameraShot(camera, shot, lt, clamped);
@@ -341,7 +311,7 @@ function renderAt(t) {
   renderer.render(scene, camera);
 }
 
-// Public deterministic API for Playwright QC / frame export
+// Public deterministic API for Playwright QC / Storyboard Validation / frame export
 window.__CINEMA_API__ = {
   setProject(name) {
     if (!PROJECTS[name]) return false;
@@ -361,6 +331,23 @@ window.__CINEMA_API__ = {
   },
   pause() { playing = false; document.getElementById('btnPlay').textContent = 'Play'; },
   getState() { return { currentProject, currentTime }; },
+  getStoryboard() { return getStoryboardSpec(); },
+  getFrameState(t) {
+    const proj = PROJECTS[currentProject];
+    const { clamped, shot, lt } = getShotAt(proj, t);
+    const cast = shot.cast(lt, clamped);
+    const props = (currentProject === 'diorama' && typeof shot.worldProps === 'function') ? shot.worldProps(lt, clamped) : {};
+    return {
+      t: Number(clamped.toFixed(3)),
+      shotId: shot.id,
+      shotType: shot.shotType || 'DEFAULT',
+      narration: shot.narration || shot.caption,
+      worldProps: props,
+      cast: Object.fromEntries(
+        Object.entries(cast).map(([k, v]) => [k, { position: v.position, action: v.action, expr: v.expr, facing: v.facing }])
+      ),
+    };
+  },
 };
 
 document.getElementById('btnMichel').onclick = () => window.__CINEMA_API__.setProject('michel');

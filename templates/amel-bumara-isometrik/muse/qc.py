@@ -1,4 +1,4 @@
-"""Automatic animation quality control using Playwright headless + Pillow analysis."""
+"""Automatic animation QC + Storyboard/Continuity verification using Playwright headless + Pillow."""
 
 from __future__ import annotations
 
@@ -16,9 +16,9 @@ from .config import (
     QC_MIN_LUMA_STD,
     QC_MIN_MOTION_DIFF,
     QC_OUT_DIR,
-    QC_SAMPLE_TIMES,
     ensure_dirs,
 )
+from .director import validate_storyboard_and_continuity
 from .optimizer import ResultCache, hash_files, measure_ms
 
 
@@ -57,15 +57,18 @@ def _analyze_frames(frame_paths: list[Path]) -> dict[str, Any]:
     }
 
 
-def _build_contact_sheet(frame_paths: list[Path], out_path: Path) -> Path:
+def _build_contact_sheet(frame_paths: list[Path], out_path: Path, cols: int = 3) -> Path:
     imgs = [Image.open(p).convert("RGB") for p in frame_paths]
     try:
         w, h = imgs[0].size
-        cols = len(imgs)
-        sheet = Image.new("RGB", (w * cols, h), (15, 19, 26))
+        n = len(imgs)
+        c = min(cols, n)
+        rows = (n + c - 1) // c
+        sheet = Image.new("RGB", (w * c, h * rows), (15, 19, 26))
         for idx, img in enumerate(imgs):
-            sheet.paste(img, (idx * w, 0))
-        sheet.save(out_path, quality=90)
+            r, col = divmod(idx, c)
+            sheet.paste(img, (col * w, r * h))
+        sheet.save(out_path, quality=92)
     finally:
         for img in imgs:
             img.close()
@@ -77,14 +80,16 @@ def run_animation_qc(
     use_cache: bool = True,
     out_dir: Path = QC_OUT_DIR,
 ) -> dict[str, Any]:
-    """Capture diorama frames via headless Chromium and run automated visual/motion QC."""
+    """Capture 15s narrative story frames, validate storyboard/continuity, and run visual QC."""
     ensure_dirs()
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    sample_times = times or list(QC_SAMPLE_TIMES)
+    # One representative hero frame per shot across the 15s story
+    sample_times = times or [1.5, 4.4, 6.4, 9.6, 11.8, 14.1]
 
     engine_files = [
         LOCAL_ENGINE_HTML,
+        LOCAL_ENGINE_DIR / "story_director.js",
         LOCAL_ENGINE_DIR / "world_diorama.js",
         LOCAL_ENGINE_DIR / "characters.js",
         LOCAL_ENGINE_DIR / "camera.js",
@@ -103,6 +108,9 @@ def run_animation_qc(
 
     errors: list[str] = []
     frame_paths: list[Path] = []
+    storyboard: dict[str, Any] = {}
+    shot_samples: dict[str, list[dict[str, Any]]] = {}
+
     with measure_ms() as timer:
         handler = partial(_QuietHandler, directory=str(LOCAL_ENGINE_DIR))
         server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
@@ -127,6 +135,20 @@ def run_animation_qc(
                     page.goto(f"http://127.0.0.1:{port}/index.html", wait_until="networkidle")
                     page.wait_for_function("() => !!window.__CINEMA_API__", timeout=15000)
                     page.evaluate("() => { window.__CINEMA_API__.setProject('diorama'); window.__CINEMA_API__.pause(); }")
+
+                    # Pull full storyboard and sample dense runtime states for continuity validation
+                    storyboard = page.evaluate("() => window.__CINEMA_API__.getStoryboard()")
+                    for sh in storyboard.get("shots", []):
+                        sid = sh["id"]
+                        st = float(sh["start"])
+                        dur = float(sh["duration"])
+                        pts = [st + 0.02, st + dur * 0.25, st + dur * 0.5, st + dur * 0.78, st + max(0.05, dur - 0.02)]
+                        shot_samples[sid] = [
+                            page.evaluate(f"() => window.__CINEMA_API__.getFrameState({pt:.3f})")
+                            for pt in pts
+                        ]
+
+                    # Capture hero screenshot per shot
                     for ts in sample_times:
                         page.evaluate(f"() => window.__CINEMA_API__.setTime({ts})")
                         page.wait_for_timeout(120)
@@ -140,8 +162,14 @@ def run_animation_qc(
             server.server_close()
 
     metrics = _analyze_frames(frame_paths) if frame_paths else {"non_blank_ok": False, "motion_ok": False}
-    sheet_path = _build_contact_sheet(frame_paths, out_dir / "contact_sheet_latest.jpg") if frame_paths else None
-    passed = bool(len(errors) == 0 and metrics.get("non_blank_ok") and metrics.get("motion_ok"))
+    continuity = validate_storyboard_and_continuity(storyboard, shot_samples) if storyboard else {"ok": False, "issues": []}
+    sheet_path = _build_contact_sheet(frame_paths, out_dir / "contact_sheet_15s.jpg", cols=3) if frame_paths else None
+    passed = bool(
+        len(errors) == 0
+        and metrics.get("non_blank_ok")
+        and metrics.get("motion_ok")
+        and continuity.get("ok")
+    )
 
     report = {
         "ok": passed,
@@ -151,6 +179,7 @@ def run_animation_qc(
         "times": sample_times,
         "console_errors": errors,
         "metrics": metrics,
+        "storyboard_validation": continuity,
         "frames": [str(p) for p in frame_paths],
         "contact_sheet": str(sheet_path) if sheet_path else None,
     }

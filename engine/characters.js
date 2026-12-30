@@ -229,6 +229,66 @@ function computePose(action, t, seed) {
     p.lArm1 = -1.15; p.lArm2 = -0.95;
     p.rArm1 = 1.15; p.rArm2 = 0.95;
     p.headTilt = 0.1;
+  } else if (action === 'run') {
+    const w = t * 11.0;
+    const stride = Math.sin(w);
+    const liftL = Math.max(0, Math.cos(w));
+    const liftR = Math.max(0, -Math.cos(w));
+    p.bobY = Math.abs(Math.cos(w)) * -18;
+    p.lean = 0.18 + Math.sin(w * 2) * 0.03;
+    p.headTilt = -0.05;
+    p.lLeg1 = stride * 0.65; p.lLeg2 = liftL * 0.72;
+    p.rLeg1 = -stride * 0.65; p.rLeg2 = liftR * 0.72;
+    p.lArm1 = -stride * 0.58; p.lArm2 = -0.75;
+    p.rArm1 = stride * 0.58; p.rArm2 = -0.75;
+  } else if (action === 'turn_look' || action === 'look') {
+    const scan = Math.sin(t * 2.4);
+    p.bobY = Math.sin(t * 1.8) * -2;
+    p.lean = 0.04;
+    p.headTurn = action === 'turn_look' ? 0.45 + scan * 0.12 : 0.28 + scan * 0.15;
+    p.headTilt = 0.08;
+    p.lArm1 = -0.35; p.lArm2 = -0.25;
+    p.rArm1 = 0.55; p.rArm2 = 0.75; // Thoughtful chin/curious pose
+  } else if (action === 'pickup') {
+    const reach = 0.5 + 0.5 * Math.sin(t * 3.0);
+    p.bobY = 12 + reach * 8;
+    p.lean = 0.22 + reach * 0.10;
+    p.headTilt = 0.14;
+    p.headTurn = 0.22;
+    p.lArm1 = 0.45; p.lArm2 = 0.55;
+    p.rArm1 = 0.95 + reach * 0.35; p.rArm2 = 0.35;
+    p.lLeg1 = -0.18; p.lLeg2 = 0.28;
+    p.rLeg1 = 0.18; p.rLeg2 = 0.22;
+  } else if (action === 'open_door') {
+    const pull = 0.5 + 0.5 * Math.sin(t * 2.6);
+    p.lean = 0.05 - pull * 0.04;
+    p.lArm1 = -0.35; p.lArm2 = -0.15;
+    p.rArm1 = 1.25 - pull * 0.35; p.rArm2 = 0.32 + pull * 0.25;
+    p.headTurn = 0.15;
+  } else if (action === 'sit') {
+    p.bobY = 26;
+    p.lean = -0.02;
+    p.lLeg1 = 0.85; p.lLeg2 = -0.82;
+    p.rLeg1 = 0.78; p.rLeg2 = -0.78;
+    p.lArm1 = -0.28; p.lArm2 = 0.45;
+    p.rArm1 = 0.28; p.rArm2 = -0.45;
+  } else if (action === 'react_curious') {
+    const tilt = Math.sin(t * 2.8) * 0.05;
+    p.bobY = -4 + tilt * 12;
+    p.lean = 0.10;
+    p.headTilt = 0.16 + tilt;
+    p.headTurn = 0.24;
+    p.lArm1 = -0.58; p.lArm2 = 0.85;
+    p.rArm1 = 1.05; p.rArm2 = 0.85;
+    p.mouthOpen = 0.22;
+  } else if (action === 'interact') {
+    const g = Math.sin(t * 4.5);
+    p.bobY = Math.sin(t * 2.4) * -3;
+    p.lean = 0.06;
+    p.lArm1 = -0.42 + g * 0.18; p.lArm2 = -0.38;
+    p.rArm1 = 1.05 - g * 0.18; p.rArm2 = 0.42;
+    p.mouthOpen = Math.max(0, Math.sin(t * 9.0) * 0.45);
+    p.headTurn = 0.2;
   }
   return p;
 }
@@ -530,8 +590,8 @@ export function drawCharacterToCanvas(ctx, id, state = {}) {
 
   // Eyebrows
   ctx.strokeStyle = INK; ctx.lineWidth = 5.5; ctx.lineCap = 'round';
-  const browLift = expr === 'surprised' ? -14 : expr === 'worried' ? -4 : expr === 'happy' || expr === 'laugh' ? -6 : 0;
-  const browAng = expr === 'worried' ? 0.25 : expr === 'determined' ? -0.25 : 0;
+  const browLift = expr === 'surprised' ? -14 : expr === 'curious' ? -9 : expr === 'worried' ? -4 : expr === 'happy' || expr === 'laugh' ? -6 : 0;
+  const browAng = expr === 'worried' ? 0.25 : expr === 'determined' ? -0.25 : expr === 'curious' ? -0.16 : 0;
   for (const [ex, side] of [[eyeL, -1], [eyeR, 1]]) {
     ctx.beginPath();
     ctx.moveTo(ex - 13, eyeY - 22 + browLift + browAng * side * 12);
@@ -595,6 +655,9 @@ export function drawCharacterToCanvas(ctx, id, state = {}) {
     ctx.beginPath(); ctx.ellipse(fx, my + mh * 0.55, mw * 0.55, mh * 0.35, 0, 0, Math.PI); ctx.fill();
   } else if (expr === 'happy') {
     ctx.beginPath(); ctx.arc(fx, my - 4, 18, 0.2, Math.PI - 0.2); ctx.stroke();
+  } else if (expr === 'curious') {
+    ctx.fillStyle = '#4a1b22';
+    ctx.beginPath(); ctx.ellipse(fx + 2, my + 2, 10, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   } else if (expr === 'worried') {
     ctx.beginPath(); ctx.arc(fx, my + 14, 16, Math.PI + 0.35, -0.35); ctx.stroke();
   } else {
