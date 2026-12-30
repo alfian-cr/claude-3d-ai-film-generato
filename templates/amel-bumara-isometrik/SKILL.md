@@ -1,6 +1,6 @@
 ---
 name: amel-bumara-isometrik
-description: Dunia 3D isometrik diorama pinggiran kota dengan karakter kit 2D Amel (gaun hijau motif daun) dan Bumara (hoodie hijau) sebagai tokoh utama, untuk animasi vertikal 9:16. Pakai saat membuat/melanjutkan adegan Amel+Bumara gaya kit, kamera isometrik lebar-dekat bergantian, muka jelas, gerakan asli bukan gambar diam zoom.
+description: Dunia 3D isometrik diorama pinggiran kota dengan karakter kit 2D Amel (gaun hijau motif daun) dan Bumara (hoodie hijau) sebagai tokoh utama, untuk animasi vertikal 9:16. Pakai saat membuat/melanjutkan adegan Amel+Bumara gaya kit, kamera isometrik lebar-dekat bergantian, muka jelas, gerakan asli bukan gambar diam zoom. Pakai juga saat menulis naskah, storyboard, atau memperbaiki storytelling video Amel+Bumara (gaya Ricks Clips).
 ---
 
 # Amel + Bumara — Dunia Isometrik Kit
@@ -79,3 +79,43 @@ dan utuh di frame (jangan kepotong tepi). Rumah tidak menghalangi jalan.
 Adegan tes dibangun lewat Orca (armada bot coding, MIT, gratis) 30 Des 2026:
 3 tugas — karakter, dunia, animasi+render. Orca tidak punya otak sendiri;
 jalur gratisnya Hermes+Groq.
+
+## Storytelling (gaya Ricks Clips)
+
+Tulis dan setujui naskah dulu, baru animasi. Gambar mengikuti narasi.
+
+### Rumus cerita (45–75 detik)
+1. **Hook (0–3 dtk):** langsung ke hal yang aneh atau taruhannya. Dilarang buka dengan "Suatu pagi...".
+2. **Tujuan (3–8 dtk):** apa yang dikejar tokoh, dalam satu kalimat.
+3. **Rantai sebab-akibat (3–5 putaran):** masalah → usaha → berhasil → usaha itu melahirkan masalah lebih besar. Sambung dengan "tapi", "jadi", "gara-gara"; hindari "lalu" dan "tiba-tiba".
+4. **Puncak:** akibat terbesar, terlihat penuh di layar.
+5. **Payoff:** jawab janji hook, lalu satu lelucon penutup yang memanggil detail di awal. Ajakan komentar/bagikan paling akhir dan singkat.
+
+### Narasi dan teks
+- Kalimat lisan pendek, satu ide per kalimat. Sekitar 2–2,5 kata per detik.
+- Pakai angka dan benda konkret.
+- Subtitle 2–5 kata sekali muncul, kata kunci diwarnai kuning, sinkron dengan VO.
+- Papan teks tidak boleh mengulang subtitle. Pakai hanya untuk info baru (harga, hitungan, nama).
+- VO wajib.
+
+### Visual
+- Satu kalimat narasi = satu aksi baru yang terlihat. Ganti shot tiap 2–3 detik.
+- Variasikan: lebar, dekat wajah, atas, potongan penampang (dalam rumah, bawah tanah), grafik tumpukan.
+- Ekspresi berubah sesuai kejadian: kaget, panik, bangga, pasrah.
+- Di shot reaksi, tokoh mengisi minimal sepertiga tinggi layar.
+- Amel = pelaku yang penasaran. Bumara = penghitung risiko yang selalu diabaikan.
+
+### Contoh: "Mesin Terbang Amel"
+1. "Mesin bekas lima ribu ini bikin Pak RT nyangkut di langit."
+2. "Amel cuma mau antar kue tanpa kena macet."
+3. "Bumara bilang baut-bautnya kurang. Amel bilang itu bonus."
+4. "Mesinnya nyala. Tapi remnya ketinggalan di warung."
+5. "Pak RT nangkap kabelnya. Sekarang penumpangnya dua."
+6. "Biar turun, Bumara lempar jaring. Sekarang tiga."
+7. "Kuenya sampai tepat waktu. Lewat atap."
+8. "Pak RT cuma tanya satu hal: ini sudah lapor RT belum?"
+
+### Cek sebelum render
+- Tanpa suara, sebab-akibatnya tetap terbaca?
+- Tiap bagian bisa disambung "tapi" atau "jadi"?
+- Akhirnya menjawab hook?
