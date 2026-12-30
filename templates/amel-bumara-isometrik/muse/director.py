@@ -11,10 +11,46 @@ Validates before and after rendering:
 from __future__ import annotations
 
 import math
+import re
 from typing import Any
 
 
 MAX_CUT_TELEPORT_DIST = 0.25
+MAX_WORDS_PER_SECOND = 2.5
+MAX_SHOT_SECONDS = 3.0
+SLOW_HOOK = re.compile(r"^\W*(suatu (pagi|hari|siang|sore|malam)|pada suatu)\b", re.I)
+WEAK_LINK = re.compile(r"\b(tiba-tiba|lalu)\b", re.I)
+
+
+def validate_story(shots: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Technical storytelling checks. They cannot judge whether a story is funny."""
+    issues: list[dict[str, Any]] = []
+
+    def add(code: str, shot: str, message: str) -> None:
+        issues.append({"code": code, "shot": shot, "message": message})
+
+    for i, s in enumerate(shots):
+        sid = s["id"]
+        text = str(s.get("narration", ""))
+        duration = float(s.get("duration", 0))
+        if i == 0 and SLOW_HOOK.search(text):
+            add("SLOW_HOOK", sid, "Hook lambat: langsung ke kejadian anehnya")
+        if WEAK_LINK.search(text):
+            add("WEAK_CAUSAL_LINK", sid, "Ganti 'tiba-tiba'/'lalu' dengan sebab-akibat")
+        if duration <= 0:
+            add("MISSING_DURATION", sid, "Durasi shot belum diisi")
+            continue
+        if len(text.split()) / duration > MAX_WORDS_PER_SECOND:
+            add("NARRATION_TOO_FAST", sid, "Narasi lebih dari 2,5 kata per detik")
+        if duration > MAX_SHOT_SECONDS:
+            add("SHOT_TOO_LONG", sid, "Shot lebih dari 3 detik")
+
+    for s in shots:
+        if not any(s.get("expectedActions", {}).values()):
+            add("NO_CHARACTER_ACTION", s["id"], "Shot tanpa aksi karakter")
+    if shots and not any(s.get("beat") == "payoff" for s in shots):
+        add("MISSING_PAYOFF", shots[-1]["id"], "Tandai shot penutup dengan beat: 'payoff'")
+    return issues
 
 
 def _dist3(a: list[float], b: list[float]) -> float:
@@ -30,6 +66,8 @@ def validate_storyboard_and_continuity(
     shots = storyboard.get("shots", [])
     if not shots:
         return {"ok": False, "issues": [{"code": "EMPTY_STORYBOARD", "message": "No shots found"}]}
+
+    issues.extend(validate_story(shots))
 
     # 1. Check metadata completeness & camera variety (no consecutive repeated shot types)
     prev_type = None
