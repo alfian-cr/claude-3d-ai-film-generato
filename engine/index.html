@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Studio Animasi 2.5D Sinematik — Preview</title>
+<style>
+  :root {
+    --bg: #0f131a;
+    --panel: #171d26;
+    --border: #283241;
+    --text: #eef2f7;
+    --muted: #93a1b5;
+    --accent: #f5a623;
+    --accent2: #2d8b86;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: 16px;
+    gap: 14px;
+  }
+  .header {
+    text-align: center;
+    max-width: 720px;
+  }
+  .header h1 { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.02em; }
+  .header p { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+  .layout {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 18px;
+    width: 100%;
+    max-width: 960px;
+  }
+  .stage-wrap {
+    position: relative;
+    width: 360px;
+    height: 640px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 2px solid var(--border);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    background: #000;
+  }
+  #viewport { width: 100%; height: 100%; display: block; }
+  .subtitle {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 24px;
+    text-align: center;
+    font-weight: 900;
+    font-size: 1.05rem;
+    line-height: 1.24;
+    color: #fff;
+    text-shadow:
+      -2px -2px 0 #151013, 2px -2px 0 #151013,
+      -2px  2px 0 #151013, 2px  2px 0 #151013,
+       0px  3px 10px rgba(0,0,0,0.85);
+    pointer-events: none;
+  }
+  .hud-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: rgba(15,19,26,0.72);
+    border: 1px solid rgba(255,255,255,0.18);
+    backdrop-filter: blur(6px);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 999px;
+    letter-spacing: 0.03em;
+  }
+  .controls {
+    width: 320px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    height: fit-content;
+  }
+  .label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  button {
+    background: #222b38;
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  button:hover { background: #2d3849; }
+  button.active { background: var(--accent); color: #16130e; border-color: var(--accent); }
+  button.play { background: var(--accent2); border-color: var(--accent2); color: #fff; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); }
+  .meta { font-size: 0.78rem; color: var(--muted); line-height: 1.45; }
+  .meta strong { color: var(--text); }
+</style>
+</head>
+<body>
+  <div class="header">
+    <h1>Studio Animasi 2.5D Sinematik</h1>
+    <p>Hybrid Karakter 2D Kartun Berartikulasi + Lingkungan 3D PBR · Ground Contact Shadow · Volumetric Lighting · Kamera Dinamis</p>
+  </div>
+
+  <div class="layout">
+    <div class="stage-wrap">
+      <canvas id="viewport"></canvas>
+      <div class="hud-badge" id="shotBadge">SHOT 1 · ESTABLISHING</div>
+      <div class="subtitle" id="subtitleBox"></div>
+    </div>
+
+    <div class="controls">
+      <div>
+        <div class="label" style="margin-bottom:6px">Pilih Dunia / Proyek</div>
+        <div class="btn-row">
+          <button id="btnMichel" class="active">Michel Siffre (1962)</button>
+          <button id="btnDiorama">Amel &amp; Bumara (2.5D)</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="label" style="margin-bottom:6px">Pilih Adegan (Shot)</div>
+        <div class="btn-row" id="shotButtons"></div>
+      </div>
+
+      <div>
+        <div class="label" style="margin-bottom:6px">Timeline (<span id="timeLabel">0.0s / 12.0s</span>)</div>
+        <input id="scrubber" type="range" min="0" max="12" step="0.033" value="0" />
+        <div class="btn-row" style="margin-top:8px">
+          <button id="btnPlay" class="play">Pause</button>
+          <button id="btnReset">Restart</button>
+        </div>
+      </div>
+
+      <div class="meta" id="metaBox">
+        <strong>Standar Aktif:</strong> PBR textured terrain/rocks/wood, PCF soft shadows,
+        hemisphere GI fill, volumetric god-ray shafts, drifting dust/clouds,
+        auto-blinking eyes, lip-sync mouth, secondary motion, grounded contact shadow.
+      </div>
+    </div>
+  </div>
+
+<script type="module">
+import * as THREE from './vendor/three.module.js';
+import { createContactShadowTex } from './pbr_textures.js';
+import { Character25D } from './characters.js';
+import { buildMichelWorld } from './world_michel.js';
+import { buildDioramaWorld } from './world_diorama.js';
+import { applyCameraShot } from './camera.js';
+
+const canvas = document.getElementById('viewport');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(360, 640, false);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(36, 9 / 16, 0.1, 100);
+
+const shadowTex = createContactShadowTex();
+const michelWorld = buildMichelWorld(scene);
+const dioramaWorld = buildDioramaWorld(scene);
+
+// Articulated 2D characters (strictly unaltered designs)
+const actors = {
+  michel: new Character25D('michel', shadowTex, { height: 1.85 }),
+  scientist_a: new Character25D('scientist_a', shadowTex, { height: 1.92 }),
+  scientist_b: new Character25D('scientist_b', shadowTex, { height: 1.82 }),
+  amel: new Character25D('amel', shadowTex, { height: 1.62 }),
+  bumara: new Character25D('bumara', shadowTex, { height: 1.68 }),
+};
+Object.values(actors).forEach(a => scene.add(a.group));
+
+const PROJECTS = {
+  michel: {
+    duration: 12.0,
+    shots: [
+      {
+        id: 'shot_01', label: 'SHOT 1 · MASUK GUA', start: 0, duration: 4.0, mode: 'cave',
+        caption: 'Pada tahun 1962, Michel masuk ke gua selama 63 hari.',
+        camFrom: [-0.4, 2.25, 7.6], camTo: [-0.1, 1.85, 5.2],
+        lookFrom: [-0.2, 1.25, -0.5], lookTo: [-0.15, 1.15, -0.2],
+        fovFrom: 38, fovTo: 34,
+        cast: (lt, t) => ({
+          michel: {
+            position: [-0.15, 0, 2.4 - (lt / 4) * 1.4],
+            action: 'hold_lantern', expr: 'determined', lantern: true,
+            facing: 1, t, speak: 0, tint: '#ffe8c7',
+          },
+        }),
+      },
+      {
+        id: 'shot_04', label: 'SHOT 2 · REKAN MENGEJEK', start: 4.0, duration: 4.0, mode: 'outpost',
+        caption: 'Seorang rekannya mengejek, "Kamu pasti bakal lupa waktu!"',
+        camFrom: [0.55, 1.9, 8.2], camTo: [0.65, 1.82, 7.2],
+        lookFrom: [0.65, 1.15, 2.2], lookTo: [0.65, 1.15, 2.2],
+        fovFrom: 38, fovTo: 36,
+        cast: (lt, t) => ({
+          scientist_a: {
+            position: [-0.05, 0, 2.55],
+            action: 'laugh', expr: 'laugh', facing: 1, t,
+            speak: Math.abs(Math.sin(t * 11)) * 0.85, tint: '#fff7eb',
+          },
+          scientist_b: {
+            position: [1.3, 0, 2.4],
+            action: 'surprised', expr: 'surprised', facing: -1, t,
+            speak: 0, tint: '#eef4ff',
+          },
+        }),
+      },
+      {
+        id: 'shot_05', label: 'SHOT 3 · TANPA WAKTU', start: 8.0, duration: 4.0, mode: 'cave',
+        caption: 'Di dalam gua, tidak ada jam, kalender, atau matahari.',
+        camFrom: [-0.1, 1.9, 5.2], camTo: [0.3, 2.55, 7.8],
+        lookFrom: [-0.1, 1.15, 0.4], lookTo: [-0.1, 1.25, -0.3],
+        fovFrom: 34, fovTo: 40,
+        cast: (lt, t) => ({
+          michel: {
+            position: [-0.1, 0, 1.2],
+            action: 'shrug', expr: 'worried', lantern: true,
+            facing: 1, t, speak: 0, tint: '#d8e6f5',
+          },
+        }),
+      },
+    ],
+  },
+  diorama: {
+    duration: 12.0,
+    shots: [
+      {
+        id: 'buka', label: 'SHOT 1 · ESTABLISHING', start: 0, duration: 4.0, mode: 'diorama',
+        caption: 'Amel dan Bumara! Dunia isometrik 2.5D hidup!',
+        camFrom: [5.4, 6.2, 11.2], camTo: [3.4, 4.6, 8.8],
+        lookFrom: [0, 0.85, 0.6], lookTo: [0, 0.95, 1.2],
+        fovFrom: 32, fovTo: 30,
+        cast: (lt, t) => ({
+          amel: { position: [-1.15, 0, 1.55], action: 'wave', expr: 'happy', facing: 1, t, tint: '#fff9ed' },
+          bumara: { position: [1.15, 0, 1.55], action: 'talk', expr: 'happy', facing: -1, t, speak: 0.4, tint: '#fff9ed' },
+        }),
+      },
+      {
+        id: 'jalan', label: 'SHOT 2 · TRACKING WALK', start: 4.0, duration: 4.0, mode: 'diorama',
+        caption: 'Gerakan karakter natural dengan contact shadow nyata!',
+        camFrom: [2.4, 4.0, 11.4], camTo: [-1.6, 3.8, 10.6],
+        lookFrom: [0, 0.9, 1.4], lookTo: [0, 0.9, 1.4],
+        fovFrom: 34, fovTo: 34,
+        cast: (lt, t) => {
+          const k = Math.min(1, lt / 3.6);
+          return {
+            amel: { position: [-1.55 + k * 0.72, 0, 1.65], action: 'walk', expr: 'happy', facing: 1, t, tint: '#fff9ed' },
+            bumara: { position: [1.55 - k * 0.72, 0, 1.65], action: 'walk', expr: 'happy', facing: -1, t, tint: '#fff9ed' },
+          };
+        },
+      },
+      {
+        id: 'siap', label: 'SHOT 3 · SIAP ANIMASI', start: 8.0, duration: 4.0, mode: 'diorama',
+        caption: 'Karakter konsisten di dalam dunia 3D PBR sinematik!',
+        camFrom: [0.4, 2.9, 7.6], camTo: [4.8, 6.2, 10.6],
+        lookFrom: [0, 1.0, 1.4], lookTo: [0, 0.9, 1.0],
+        fovFrom: 32, fovTo: 32,
+        cast: (lt, t) => ({
+          amel: { position: [-1.15, 0, 1.55], action: 'cheer', expr: 'happy', facing: 1, t, tint: '#fff9ed' },
+          bumara: { position: [1.15, 0, 1.55], action: 'point', expr: 'happy', facing: -1, t, tint: '#fff9ed' },
+        }),
+      },
+    ],
+  },
+};
+
+let currentProject = 'michel';
+let currentTime = 0;
+let playing = true;
+let lastPerf = performance.now();
+
+const badgeEl = document.getElementById('shotBadge');
+const subEl = document.getElementById('subtitleBox');
+const timeEl = document.getElementById('timeLabel');
+const scrubber = document.getElementById('scrubber');
+const shotBtns = document.getElementById('shotButtons');
+
+function rebuildShotButtons() {
+  shotBtns.innerHTML = '';
+  PROJECTS[currentProject].shots.forEach((sh) => {
+    const b = document.createElement('button');
+    b.textContent = sh.label.replace(/^SHOT \d+ · /, '');
+    b.onclick = () => { currentTime = sh.start + 0.1; renderAt(currentTime); };
+    shotBtns.appendChild(b);
+  });
+}
+
+function renderAt(t) {
+  const proj = PROJECTS[currentProject];
+  const clamped = ((t % proj.duration) + proj.duration) % proj.duration;
+  const shot = proj.shots.find(s => clamped >= s.start && clamped < s.start + s.duration) || proj.shots[0];
+  const lt = clamped - shot.start;
+
+  const isDiorama = currentProject === 'diorama';
+  michelWorld.setVisible(!isDiorama);
+  dioramaWorld.setVisible(isDiorama);
+  if (isDiorama) dioramaWorld.update(clamped);
+  else michelWorld.update(clamped, shot.mode);
+
+  applyCameraShot(camera, shot, lt, clamped);
+
+  // Update active actors and hide others
+  const activeCast = shot.cast(lt, clamped);
+  Object.entries(actors).forEach(([id, actor]) => {
+    if (activeCast[id]) {
+      actor.group.visible = true;
+      actor.update(activeCast[id], camera);
+    } else {
+      actor.group.visible = false;
+    }
+  });
+
+  badgeEl.textContent = shot.label;
+  subEl.textContent = shot.caption;
+  timeEl.textContent = `${clamped.toFixed(1)}s / ${proj.duration.toFixed(1)}s`;
+  scrubber.value = clamped.toFixed(3);
+  renderer.render(scene, camera);
+}
+
+// Public deterministic API for Playwright QC / frame export
+window.__CINEMA_API__ = {
+  setProject(name) {
+    if (!PROJECTS[name]) return false;
+    currentProject = name;
+    document.getElementById('btnMichel').classList.toggle('active', name === 'michel');
+    document.getElementById('btnDiorama').classList.toggle('active', name === 'diorama');
+    rebuildShotButtons();
+    renderAt(0);
+    return true;
+  },
+  setTime(t) {
+    playing = false;
+    document.getElementById('btnPlay').textContent = 'Play';
+    currentTime = t;
+    renderAt(t);
+    return true;
+  },
+  pause() { playing = false; document.getElementById('btnPlay').textContent = 'Play'; },
+  getState() { return { currentProject, currentTime }; },
+};
+
+document.getElementById('btnMichel').onclick = () => window.__CINEMA_API__.setProject('michel');
+document.getElementById('btnDiorama').onclick = () => window.__CINEMA_API__.setProject('diorama');
+document.getElementById('btnPlay').onclick = (e) => {
+  playing = !playing;
+  e.target.textContent = playing ? 'Pause' : 'Play';
+  lastPerf = performance.now();
+};
+document.getElementById('btnReset').onclick = () => { currentTime = 0; renderAt(0); };
+scrubber.oninput = (e) => { currentTime = parseFloat(e.target.value); renderAt(currentTime); };
+
+rebuildShotButtons();
+renderAt(0.5);
+
+function tick(now) {
+  const dt = Math.min(0.1, (now - lastPerf) / 1000);
+  lastPerf = now;
+  if (playing) {
+    currentTime = (currentTime + dt) % PROJECTS[currentProject].duration;
+    renderAt(currentTime);
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
